@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.eclipse.emf.common.util.URI;
@@ -53,7 +54,8 @@ import tools.jackson.databind.json.JsonMapper;
  * {@link EObject}: either the JSON body itself (body-only operations) or the importer's
  * synthetic request EClass, whose {@code in=path|query|header|cookie|body} feature annotations
  * drive URL templating, query string, headers and body. JSON payloads are (de)serialized
- * through the Fennec codec; the transport is the JDK {@link HttpClient}.
+ * through the Fennec codec; the transport is the JDK {@link HttpClient} — a default one, or the
+ * one handed to a constructor (HTTP version, proxy, timeouts, TLS).
  * <p>
  * Request-response, {@code application/json}. An HTTP error status ({@code >= 400}) is thrown as
  * {@link HttpStatusException} carrying the status and the response body. {@link #invoke} answers a single object; an
@@ -74,15 +76,33 @@ public final class OpenApiServiceClient implements ServiceClient {
 	private final OpenApiModel model;
 	private final CodecResourceFactory codecFactory;
 	private final HttpClient http;
+	/** Whether {@link #http} was built here (and is closed with this client) or handed in. */
+	private final boolean ownsHttp;
 	private final Map<String, String> defaultHeaders = new LinkedHashMap<>();
 	private final Map<String, OpenApiAuth> auth = new LinkedHashMap<>();
 
 	/**
 	 * Creates a client backed by a private, isolated {@link MetadataWhiteboard} — the right
-	 * choice for plain-Java use, where each client owns its own metadata registry.
+	 * choice for plain-Java use, where each client owns its own metadata registry. The transport
+	 * is a default JDK {@link HttpClient}; see {@link #OpenApiServiceClient(java.net.URI,
+	 * OpenApiModel, HttpClient)} to supply your own.
 	 */
 	public OpenApiServiceClient(java.net.URI baseUri, OpenApiModel model) {
 		this(baseUri, model, MetadataServiceFactory.create());
+	}
+
+	/**
+	 * Like {@link #OpenApiServiceClient(java.net.URI, OpenApiModel)}, but every request —
+	 * operations and OAuth2 token requests alike — goes through the supplied {@link HttpClient}.
+	 * Use it to choose the HTTP version, a proxy, timeouts or TLS settings. For example, a
+	 * plain-{@code http://} server that rejects the HTTP/2 upgrade offer ({@code Upgrade: h2c})
+	 * the JDK default client sends with its first request is reached with
+	 * {@code HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()}.
+	 * <p>
+	 * The supplied client stays the caller's: {@link #close()} does not close it.
+	 */
+	public OpenApiServiceClient(java.net.URI baseUri, OpenApiModel model, HttpClient http) {
+		this(baseUri, model, MetadataServiceFactory.create(), http);
 	}
 
 	/**
@@ -97,11 +117,29 @@ public final class OpenApiServiceClient implements ServiceClient {
 	 * two-arg constructor sidesteps this by never sharing.
 	 */
 	public OpenApiServiceClient(java.net.URI baseUri, OpenApiModel model, MetadataWhiteboard whiteboard) {
+		this(baseUri, model, whiteboard, HttpClient.newHttpClient(), true);
+	}
+
+	/**
+	 * Creates a client backed by the supplied {@link MetadataWhiteboard} (see
+	 * {@link #OpenApiServiceClient(java.net.URI, OpenApiModel, MetadataWhiteboard)} for the caller
+	 * contract when it is shared) whose requests go through the supplied {@link HttpClient} (see
+	 * {@link #OpenApiServiceClient(java.net.URI, OpenApiModel, HttpClient)}). The supplied client
+	 * stays the caller's: {@link #close()} does not close it.
+	 */
+	public OpenApiServiceClient(java.net.URI baseUri, OpenApiModel model, MetadataWhiteboard whiteboard,
+			HttpClient http) {
+		this(baseUri, model, whiteboard, Objects.requireNonNull(http, "http"), false);
+	}
+
+	private OpenApiServiceClient(java.net.URI baseUri, OpenApiModel model, MetadataWhiteboard whiteboard,
+			HttpClient http, boolean ownsHttp) {
 		this.baseUri = baseUri;
 		this.model = model;
 		model.generatedPackages().forEach(whiteboard::registerPackage);
 		this.codecFactory = new CodecResourceFactory(whiteboard);
-		this.http = HttpClient.newHttpClient();
+		this.http = http;
+		this.ownsHttp = ownsHttp;
 	}
 
 	/** Adds a header sent with every request. */
@@ -491,8 +529,11 @@ public final class OpenApiServiceClient implements ServiceClient {
 		return nativeType.isInstance(http) ? Optional.of(nativeType.cast(http)) : Optional.empty();
 	}
 
+	/** Closes the {@link HttpClient} this client built itself; a supplied one is left open. */
 	@Override
 	public void close() {
-		http.close();
+		if (ownsHttp) {
+			http.close();
+		}
 	}
 }

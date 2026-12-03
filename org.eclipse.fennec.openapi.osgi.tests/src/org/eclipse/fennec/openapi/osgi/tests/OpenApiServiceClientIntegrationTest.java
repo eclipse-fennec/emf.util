@@ -134,10 +134,56 @@ public class OpenApiServiceClientIntegrationTest {
 		}
 	}
 
+	// See configPublishesInvokableClient for why the client is not closed.
+	@SuppressWarnings("resource")
+	@Test
+	@DisplayName("httpVersion=1.1 reaches a plain-http server that rejects the h2c upgrade offer (#120)")
+	void httpVersionReachesServerRejectingTheUpgrade(@InjectBundleContext BundleContext context,
+			@InjectService(timeout = 5000) ConfigurationAdmin configurationAdmin) throws Exception {
+
+		HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+		server.createContext("/openapi.json", exchange -> respond(exchange, OPENAPI_DOCUMENT));
+		// like the server in #120: an 'Upgrade: h2c' offer (JDK default client) is answered with 400
+		server.createContext("/ping", exchange -> {
+			if (exchange.getRequestHeaders().containsKey("Upgrade")) {
+				respond(exchange, 400, "Invalid Upgrade header");
+			} else {
+				respond(exchange, "{\"message\":\"pong\"}");
+			}
+		});
+		server.start();
+		int port = server.getAddress().getPort();
+
+		Configuration configuration = configurationAdmin.createFactoryConfiguration("OpenApiServiceClient", "?");
+		try {
+			Dictionary<String, Object> properties = new Hashtable<>();
+			properties.put("name", "http11-client");
+			properties.put("documentUrl", "http://localhost:" + port + "/openapi.json");
+			properties.put("baseUri", "http://localhost:" + port);
+			properties.put("httpVersion", "1.1");
+			configuration.update(properties);
+
+			ServiceReference<ServiceClient> reference = awaitService(context, 10_000);
+			assertNotNull(reference, "the configuration should publish a ServiceClient service");
+			ServiceClient client = context.getService(reference);
+
+			EObject response = client.invoke(client.operation("ping"), null);
+			assertEquals("pong", response.eGet(response.eClass().getEStructuralFeature("message")));
+		} finally {
+			configuration.delete();
+			server.stop(0);
+		}
+	}
+
 	private static void respond(com.sun.net.httpserver.HttpExchange exchange, String body) throws IOException {
+		respond(exchange, 200, body);
+	}
+
+	private static void respond(com.sun.net.httpserver.HttpExchange exchange, int status, String body)
+			throws IOException {
 		byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
 		exchange.getResponseHeaders().add("Content-Type", "application/json");
-		exchange.sendResponseHeaders(200, bytes.length);
+		exchange.sendResponseHeaders(status, bytes.length);
 		try (OutputStream out = exchange.getResponseBody()) {
 			out.write(bytes);
 		}
