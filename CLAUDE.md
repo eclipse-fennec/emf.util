@@ -249,13 +249,19 @@ see `dim-knowledge-atlas/docs/discussion-service-fabric.md` for the big picture)
   required-but-unregistered fails fast before HTTP. Callers building a request themselves use the
   public `client.authenticate(operation, OpenApiAuth.Target)` (same alternative selection) or
   `OpenApiAuth.apply(...)`. `authorization_code`/OIDC discovery
-  deliberately out of scope (headless).
+  deliberately out of scope (headless). **Transport** (#120): default is a JDK
+  `HttpClient.newHttpClient()` (HTTP/2 — over plain `http` it offers `Upgrade: h2c`, which some
+  servers answer with 400); the `(…, HttpClient)` constructors take the caller's client (version,
+  proxy, timeouts, TLS; also used for token requests). `close()` closes **only a client it built
+  itself** — a supplied one stays the caller's.
 - **`org.eclipse.fennec.openapi.osgi`** — the first **client** OSGi bundle (Protobuf/SOAP `.osgi`
   register a `Resource.Factory`; OpenAPI has no resource of its own). A **config-driven**
   `@Component(configurationPolicy=REQUIRE) @Designate(factory=true)` implementing `ServiceClient`:
   each ConfigAdmin factory config for PID `OpenApiServiceClient` (`name`/`documentUrl`/`baseUri`/
-  `format`/`auth[]`, auth entries `<scheme>=apiKey|bearer|basic|clientCredentials:<params>`) imports
-  one document and publishes one `ServiceClient` service. The optional `name` is the stable,
+  `format`/`auth[]`/`httpVersion`, auth entries `<scheme>=apiKey|bearer|basic|clientCredentials:<params>`,
+  `httpVersion` = `1.1`|`2`|empty) imports one document and publishes one `ServiceClient` service;
+  the component builds the `HttpClient`, hands it to the client and closes it itself on deactivate
+  (also when activation fails part-way). The optional `name` is the stable,
   human-chosen client name (convention constant `ServiceClient.PROP_NAME`, DS auto-propagates it as
   service property; consumers like the emf.osgi-mcp tool bridge, see emf.osgi-mcp#15 / emf.util#11,
   select/label clients by it). It binds the framework's shared

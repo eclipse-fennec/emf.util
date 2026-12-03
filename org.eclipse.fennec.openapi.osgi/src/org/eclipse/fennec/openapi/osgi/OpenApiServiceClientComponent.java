@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.net.http.HttpClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -93,26 +94,46 @@ public class OpenApiServiceClientComponent implements ServiceClient {
 						+ " scheme. Types: 'apiKey:<key>', 'bearer:<token>', 'basic:<user>:<password>',"
 						+ " 'clientCredentials:<clientId>:<clientSecret>'.")
 		String[] auth() default {};
+
+		@AttributeDefinition(name = "HTTP version", required = false,
+				description = "HTTP version the client speaks: '1.1' or '2'. Empty keeps the JDK default"
+						+ " (HTTP/2, negotiated via ALPN over https; over plain http the first request"
+						+ " offers an 'Upgrade: h2c'). Set '1.1' for a plain-http server that rejects"
+						+ " that upgrade offer.")
+		String httpVersion() default "";
 	}
 
 	@Reference
 	private MetadataWhiteboard metadata;
 
 	private volatile OpenApiServiceClient delegate;
+	private volatile HttpClient http;
 	private final List<EPackage> registered = new ArrayList<>();
 
 	@Activate
 	void activate(Config config, Map<String, Object> properties) {
+		Optional<HttpClient.Version> version = httpVersion(config.httpVersion()); // fail fast on a typo
+
 		byte[] document = fetch(config.documentUrl());
 		OpenApiModel model = "yaml".equalsIgnoreCase(config.format())
 				? OpenApiImporter.fromYaml(document)
 				: OpenApiImporter.fromJson(document);
 
-		isolate(model, isolationToken(config, properties));
+		try {
+			isolate(model, isolationToken(config, properties));
 
-		OpenApiServiceClient client = new OpenApiServiceClient(URI.create(config.baseUri()), model, metadata);
-		applyAuth(client, config.auth());
-		this.delegate = client;
+			HttpClient.Builder httpBuilder = HttpClient.newBuilder();
+			version.ifPresent(httpBuilder::version);
+			this.http = httpBuilder.build();
+			OpenApiServiceClient client = new OpenApiServiceClient(URI.create(config.baseUri()), model, metadata,
+					http);
+			applyAuth(client, config.auth());
+			this.delegate = client;
+		} catch (RuntimeException e) {
+			// DS does not deactivate a component whose activation failed: release what is held so far
+			deactivate();
+			throw e;
+		}
 	}
 
 	@Deactivate
@@ -121,6 +142,11 @@ public class OpenApiServiceClientComponent implements ServiceClient {
 		this.delegate = null;
 		if (client != null) {
 			client.close();
+		}
+		HttpClient httpClient = this.http;
+		this.http = null;
+		if (httpClient != null) {
+			httpClient.close(); // supplied to the client, so it is ours to close
 		}
 		for (EPackage ePackage : registered) {
 			metadata.unregisterPackage(ePackage);
@@ -243,6 +269,18 @@ public class OpenApiServiceClientComponent implements ServiceClient {
 					+ "' needs two ':'-separated parameters (e.g. basic:<user>:<password>)");
 		}
 		return colon;
+	}
+
+	/** Parses {@link Config#httpVersion()}; empty means the JDK default. */
+	static Optional<HttpClient.Version> httpVersion(String value) {
+		String version = value == null ? "" : value.trim();
+		return switch (version.toUpperCase(java.util.Locale.ROOT)) {
+			case "" -> Optional.empty();
+			case "1.1", "HTTP/1.1", "HTTP_1_1" -> Optional.of(HttpClient.Version.HTTP_1_1);
+			case "2", "2.0", "HTTP/2", "HTTP_2" -> Optional.of(HttpClient.Version.HTTP_2);
+			default -> throw new IllegalArgumentException(
+					"Unsupported httpVersion '" + value + "' — use '1.1' or '2', or leave it empty");
+		};
 	}
 
 	private static byte[] fetch(String documentUrl) {

@@ -106,6 +106,20 @@ Calling the wrong one fails before any HTTP and names the right one.
 
 - `withHeader(name, value)` adds a header to every request.
 - `unwrap(HttpClient.class)` gives you the native client.
+- **Transport.** By default the client builds a JDK `HttpClient` with its default settings, which
+  means **HTTP/2**: negotiated via ALPN over `https`, and over plain `http` the first request
+  offers an upgrade (`Connection: Upgrade, HTTP2-Settings`, `Upgrade: h2c`). Most servers ignore
+  that offer and answer in HTTP/1.1, but some reject it (`400 Invalid Upgrade header`). For those,
+  and for proxies, timeouts or TLS settings, hand in your own client:
+
+  ```java
+  HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+  OpenApiServiceClient client = new OpenApiServiceClient(baseUri, model, http);
+  // or (baseUri, model, whiteboard, http) with a shared MetadataWhiteboard
+  ```
+
+  Every request goes through it, OAuth2 token requests included. A client you supply stays yours:
+  `close()` closes only a client it built itself.
 - An HTTP error status (`>= 400`) becomes an **`HttpStatusException`** (a
   `ServiceInvocationException`) carrying `status()`, `body()`/`bodyText()` and `contentType()` —
   map statuses to declared errors without parsing the message. A transport or JSON parse failure
@@ -159,6 +173,7 @@ registers one ready-to-invoke `ServiceClient`:
 | `baseUri` | base URI of the target service, e.g. `https://api.example.com/v1` |
 | `format` | `json` (default) or `yaml` |
 | `auth` | credentials, one entry per scheme: `<scheme>=<type>:<params>` — `apiKey:<key>`, `bearer:<token>`, `basic:<user>:<pass>`, `clientCredentials:<id>:<secret>` (empty `<scheme>` for a single-scheme document) |
+| `httpVersion` | optional: `1.1` or `2`; empty keeps the JDK default (HTTP/2, see *Transport* above). Set `1.1` for a plain-`http` server that rejects the `h2c` upgrade offer |
 
 The component binds the framework's shared `MetadataWhiteboard`. Because the generated packages
 have nsURIs that depend only on the document (`urn:openapi:<title>:<version>`, the constant
