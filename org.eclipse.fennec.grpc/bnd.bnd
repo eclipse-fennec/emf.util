@@ -26,7 +26,8 @@ Bundle-Description: gRPC client and server for EMF: a ServiceClient that invokes
 	io.grpc:grpc-context;version=latest,\
 	io.grpc:grpc-netty;version=latest,\
 	io.netty:netty-buffer;version=latest,\
-	io.netty:netty-codec;version=latest,\
+	io.netty:netty-codec-base;version=latest,\
+	io.netty:netty-codec-compression;version=latest,\
 	io.netty:netty-codec-http;version=latest,\
 	io.netty:netty-codec-http2;version=latest,\
 	io.netty:netty-codec-socks;version=latest,\

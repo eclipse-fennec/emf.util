@@ -1,62 +1,72 @@
 biz.aQute.bnd:aQute.libg:${bndversion}
-biz.aQute:biz.aQute.gogo.commands.provider:1.9.0
+biz.aQute:biz.aQute.gogo.commands.provider:1.10.0
 biz.aQute.bnd:biz.aQute.bnd.annotation:${bndversion}
-biz.aQute:biz.aQute.wrapper.hamcrest:1.9.0
+biz.aQute:biz.aQute.wrapper.hamcrest:1.10.0
 
-jakarta.activation:jakarta.activation-api:2.1.3
+jakarta.activation:jakarta.activation-api:2.1.4
 jakarta.annotation:jakarta.annotation-api:3.0.0
 jakarta.ws.rs:jakarta.ws.rs-api:3.1.0
-jakarta.xml.bind:jakarta.xml.bind-api:4.0.2
 jakarta.json:jakarta.json-api:2.1.3
 
 # Google Protocol Buffers (EMF <-> Protobuf utility). The jar ships OSGi metadata.
-com.google.protobuf:protobuf-java:4.35.1
+com.google.protobuf:protobuf-java:4.36.2
 
 # OSGi-fied grpc: the gecko wrap bundles (io.grpc.core merges api/core/stub/protobuf/
 # protobuf-lite/util — io.grpc is a split package upstream; io.grpc.netty is the unshaded
 # transport over the official io.netty bundles). These are what resolves at OSGi runtime.
-org.geckoprojects.libraries:io.grpc.core:1.82.2-SNAPSHOT
-org.geckoprojects.libraries:io.grpc.netty:1.82.2-SNAPSHOT
+org.geckoprojects.libraries:io.grpc.core:1.86.0-SNAPSHOT
+org.geckoprojects.libraries:io.grpc.netty:1.86.0-SNAPSHOT
 
 # grpc-java for the gRPC client (build/test only — the upstream jars carry NO OSGi metadata).
 # grpc-inprocess/-core/-util + guava/perfmark are the in-process test-runtime closure.
-io.grpc:grpc-api:1.82.2
-io.grpc:grpc-stub:1.82.2
-io.grpc:grpc-core:1.82.2
-io.grpc:grpc-util:1.82.2
-io.grpc:grpc-inprocess:1.82.2
-io.grpc:grpc-context:1.82.2
-io.grpc:grpc-netty:1.82.2
+io.grpc:grpc-api:1.86.0
+io.grpc:grpc-stub:1.86.0
+io.grpc:grpc-core:1.86.0
+io.grpc:grpc-util:1.86.0
+io.grpc:grpc-inprocess:1.86.0
+io.grpc:grpc-context:1.86.0
+io.grpc:grpc-netty:1.86.0
 io.perfmark:perfmark-api:0.27.0
-com.google.guava:guava:33.7.2-jre
+com.google.guava:guava:33.8.0-jre
 com.google.guava:failureaccess:1.0.3
-com.google.errorprone:error_prone_annotations:2.50.0
-com.google.code.gson:gson:2.14.0
+com.google.errorprone:error_prone_annotations:2.53.0
+com.google.code.gson:gson:2.15.0
 com.google.code.findbugs:jsr305:3.0.2
-# netty for the grpc-netty test transport (the official jars ARE OSGi bundles)
-io.netty:netty-buffer:4.1.137.Final
-io.netty:netty-codec:4.1.137.Final
-io.netty:netty-codec-http:4.1.137.Final
-io.netty:netty-codec-http2:4.1.137.Final
-io.netty:netty-codec-socks:4.1.137.Final
-io.netty:netty-common:4.1.137.Final
-io.netty:netty-handler:4.1.137.Final
-io.netty:netty-handler-proxy:4.1.137.Final
-io.netty:netty-resolver:4.1.137.Final
-io.netty:netty-transport:4.1.137.Final
-io.netty:netty-transport-native-unix-common:4.1.137.Final
+# netty for the grpc-netty test transport (the official jars ARE OSGi bundles). grpc 1.86
+# moved to the netty 4.2 line (grpc-netty's own pom pins 4.2.17.Final), which split
+# netty-codec into netty-codec-base (io.netty.handler.codec.Headers, loaded by
+# NettyServerBuilder's static init) and netty-codec-compression. Those two replace the
+# netty-codec aggregate, which neither the resolve nor the Netty round-trip test needs any
+# more; without codec-base the test dies with a NoClassDefFoundError.
+io.netty:netty-buffer:4.2.21.Final
+io.netty:netty-codec-base:4.2.21.Final
+io.netty:netty-codec-compression:4.2.21.Final
+io.netty:netty-codec-http:4.2.21.Final
+io.netty:netty-codec-http2:4.2.21.Final
+io.netty:netty-codec-socks:4.2.21.Final
+io.netty:netty-common:4.2.21.Final
+io.netty:netty-handler:4.2.21.Final
+io.netty:netty-handler-proxy:4.2.21.Final
+io.netty:netty-resolver:4.2.21.Final
+io.netty:netty-transport:4.2.21.Final
+io.netty:netty-transport-native-unix-common:4.2.21.Final
 
 # EMF XSD model + XSDEcoreBuilder (WSDL/XSD -> Ecore for the SOAP utility). Ships OSGi
-# metadata; requires org.eclipse.emf.ecore [2.41,3.0) — aligned with the workspace EMF.
-org.eclipse.emf:org.eclipse.xsd:2.22.0
+# metadata; requires org.eclipse.emf.ecore [2.44,3.0) — aligned with the workspace EMF, which
+# the fennecEMF library pins. These three move with that library, never ahead of it.
+org.eclipse.emf:org.eclipse.xsd:2.24.0
 
 # EMF GenModel (MOF -> .ecore + .genmodel, org.eclipse.fennec.mof.ecore.generator). Requires
-# org.eclipse.emf.ecore [2.43,3.0) — aligned with the workspace EMF.
-org.eclipse.emf:org.eclipse.emf.codegen.ecore:2.47.0
-org.eclipse.emf:org.eclipse.emf.codegen:2.29.0
+# org.eclipse.emf.ecore [2.44,3.0) and, through codegen, org.eclipse.emf.common [2.47,3.0) —
+# both supplied by the fennecEMF library (emf.ecore 2.44.0, emf.common 2.47.0). Eclipse's
+# org.eclipse.emf.codegen is NOT in that library and must stay here: it is on
+# org.eclipse.fennec.mof.ecore.generator's -buildpath. (fennecEMF ships
+# org.eclipse.fennec.emf.osgi.codegen, a different artifact with a confusingly similar name.)
+org.eclipse.emf:org.eclipse.emf.codegen.ecore:2.48.0
+org.eclipse.emf:org.eclipse.emf.codegen:2.30.0
 
-# used by configurator
-org.eclipse.parsson:jakarta.json:1.1.7
+# used by configurator (parsson, cm.json, configadmin and scr come from the fennecCodec /
+# fennecPersistence libraries, which carry higher versions than a pin here could win with)
 org.apache.sling:org.apache.sling.commons.johnzon:2.0.0
 
 org.apache.aries.component-dsl:org.apache.aries.component-dsl.component-dsl:1.2.2
@@ -65,57 +75,52 @@ org.apache.aries.spifly:org.apache.aries.spifly.dynamic.framework.extension:1.3.
 # The classic spifly bundle: the test bndruns blacklist the framework-extension variant.
 # It used to come in through the old fennecJPA library, whose artifacts are gone from Maven Central.
 org.apache.aries.spifly:org.apache.aries.spifly.dynamic.bundle:1.3.7
-org.apache.felix:org.apache.felix.cm.json:2.0.6
-org.apache.felix:org.apache.felix.configadmin:1.9.26
 org.apache.felix:org.apache.felix.configurator:1.0.18
 org.apache.felix:org.apache.felix.configadmin.plugin.interpolation:1.2.8
 org.apache.felix:org.apache.felix.coordinator:1.0.2
 org.apache.felix:org.apache.felix.eventadmin:1.6.4
 org.apache.felix:org.apache.felix.feature:1.0.2
-org.apache.felix:org.apache.felix.gogo.runtime:1.1.6
+org.apache.felix:org.apache.felix.gogo.runtime:1.2.0
 org.apache.felix:org.apache.felix.gogo.jline:1.1.8
 org.apache.felix:org.apache.felix.gogo.shell:1.1.4
 org.apache.felix:org.apache.felix.gogo.command:1.1.2
-org.apache.felix:org.apache.felix.http.jetty12:1.0.34
+org.apache.felix:org.apache.felix.http.jetty12:1.2.10
 org.apache.felix:org.apache.felix.http.servlet-api:6.1.0
 org.apache.felix:org.apache.felix.log.extension:1.0.0
 org.apache.felix:org.apache.felix.metatype:1.2.4
-org.apache.felix:org.apache.felix.scr:2.2.12
 org.apache.felix:org.apache.felix.shell.remote:1.2.0
 org.apache.felix:org.apache.felix.threaddump:1.0.0
 org.apache.felix:org.apache.felix.useradmin:1.0.4
-org.apache.felix:org.apache.felix.webconsole:5.0.12
+org.apache.felix:org.apache.felix.webconsole:5.1.0
 org.apache.felix:org.apache.felix.webconsole.plugins.ds:2.3.0
 org.apache.felix:org.apache.felix.webconsole.plugins.memoryusage:1.1.0
 org.apache.felix:org.apache.felix.webconsole.plugins.scriptconsole:1.0.2
 org.apache.felix:org.apache.felix.webconsole.plugins.useradmin:1.0.2
 org.apache.felix:org.apache.felix.webconsole.plugins.event:1.2.0
-org.apache.felix:org.apache.felix.eventadmin:1.6.4
 org.apache.felix:org.apache.felix.fileinstall:3.7.4
 org.apache.felix:org.apache.felix.framework:7.0.5
 org.apache.felix:org.apache.felix.framework.security:2.8.4
 org.apache.felix:org.apache.felix.inventory:2.0.0
-org.apache.felix:org.apache.felix.log:1.3.0
+org.apache.felix:org.apache.felix.log:1.3.2
 org.apache.felix:org.apache.felix.logback:1.0.6
 
-org.eclipse.platform:org.eclipse.core.commands:3.9.800
-org.eclipse.platform:org.eclipse.core.contenttype:3.9.600
-org.eclipse.platform:org.eclipse.core.expressions:3.9.400
-org.eclipse.platform:org.eclipse.core.filesystem:1.11.100
-org.eclipse.platform:org.eclipse.core.jobs:3.15.500
-org.eclipse.platform:org.eclipse.core.resources:3.22.100
-org.eclipse.platform:org.eclipse.core.runtime:3.33.0
-org.eclipse.platform:org.eclipse.core.variables:3.6.500
-org.eclipse.platform:org.eclipse.equinox.common:3.20.0
-org.eclipse.platform:org.eclipse.equinox.registry:3.12.300
-org.eclipse.platform:org.eclipse.equinox.preferences:3.11.300
-org.eclipse.jdt:org.eclipse.jdt.core:3.41.0
-org.eclipse.platform:org.eclipse.osgi:3.23.0
-org.eclipse.platform:org.eclipse.text:3.14.300
+org.eclipse.platform:org.eclipse.core.commands:3.13.0
+org.eclipse.platform:org.eclipse.core.contenttype:3.9.900
+org.eclipse.platform:org.eclipse.core.expressions:3.9.700
+org.eclipse.platform:org.eclipse.core.filesystem:1.11.500
+org.eclipse.platform:org.eclipse.core.jobs:3.15.900
+org.eclipse.platform:org.eclipse.core.resources:3.24.100
+org.eclipse.platform:org.eclipse.core.runtime:3.35.0
+org.eclipse.platform:org.eclipse.core.variables:3.6.900
+org.eclipse.platform:org.eclipse.equinox.common:3.21.0
+org.eclipse.platform:org.eclipse.equinox.registry:3.12.600
+org.eclipse.platform:org.eclipse.equinox.preferences:3.12.100
+org.eclipse.jdt:org.eclipse.jdt.core:3.47.0
+org.eclipse.platform:org.eclipse.osgi:3.24.300
+org.eclipse.platform:org.eclipse.text:3.14.800
 org.osgi:org.osgi.annotation.versioning:1.1.2
 org.osgi:org.osgi.annotation.bundle:2.0.0
 org.osgi:org.osgi.dto:1.1.1
-org.osgi:org.osgi.framework:1.9.0
 org.osgi:org.osgi.jmx:1.1.0
 org.osgi:org.osgi.namespace.contract:1.0.0
 org.osgi:org.osgi.namespace.extender:1.0.1
@@ -131,9 +136,9 @@ org.osgi:org.osgi.service.condpermadmin:1.1.2
 org.osgi:org.osgi.service.condition:1.0.0
 org.osgi:org.osgi.service.coordinator:1.0.2
 org.osgi:org.osgi.service.http:1.2.2
-org.osgi:org.osgi.service.http.whiteboard:1.1.0
+org.osgi:org.osgi.service.http.whiteboard:1.1.1
 org.osgi:org.osgi.service.servlet:2.0.0
-org.osgi:org.osgi.service.jaxrs:1.0.0
+org.osgi:org.osgi.service.jaxrs:1.0.1
 org.osgi:org.osgi.service.jakartars:2.0.0
 org.osgi:org.osgi.service.jdbc:1.1.0
 org.osgi:org.osgi.service.log:1.5.0
@@ -158,24 +163,13 @@ org.osgi:org.osgi.util.tracker:1.5.4
 org.osgi:org.osgi.util.xml:1.0.2
 org.osgi:org.osgi.util.promise:1.3.0
 org.osgi:org.osgi.util.pushstream:1.1.0
-org.osgi:osgi.annotation:8.1.0
-org.osgi:osgi.annotation:7.0.0
-org.osgi:osgi.core:7.0.0
-org.osgi:osgi.core:8.0.0
-org.osgi:osgi.cmpn:7.0.0
 org.osgi:org.osgi.service.typedevent:1.0.0
-
-
-org.slf4j:slf4j-simple:2.0.17
-org.slf4j:slf4j-simple:1.7.36
-org.slf4j:slf4j-api:2.0.17
-org.slf4j:slf4j-api:1.7.36
 
 # PoC: pinned to a concrete released version (the original template used ${Bundle-Version},
 # which only resolves during mustache template processing, not in a plain workspace).
-org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.0.9
-org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.0.9
-org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.0.9
+org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.0.10
+org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.0.10
+org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.0.10
 
 org.bndtools:org.bndtools.templates.osgi:${bndversion}
 
@@ -184,11 +178,6 @@ org.eclipse.osgi-technology.rest:org.eclipse.osgitech.rest.bnd.library:1.2.3
 org.eclipse.fennec.codec:org.eclipse.fennec.codec.workspace.library:0.1.0-SNAPSHOT
 org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.workspace.library:0.1.0-SNAPSHOT
 org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.1.0-SNAPSHOT
-
-org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.rest.client.api:0.1.0-SNAPSHOT
-org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.rest.client.impl:0.1.0-SNAPSHOT
-org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.rest.client.osgi:0.1.0-SNAPSHOT
-org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.scope.api:0.1.0-SNAPSHOT
 
 # Generic mapping (org.eclipse.fennec.mapping*, moved from emf.streaming, #84): the mapping model
 # (fennec.models#14) extends the shared atlas configuration model's DataTransformation.
@@ -206,18 +195,18 @@ org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.1-SNAPSHOT
 org.antlr:antlr4-runtime:4.13.2
 
 #jGit
-org.eclipse.jgit:org.eclipse.jgit:7.7.1.202607240634-r
-org.eclipse.jgit:org.eclipse.jgit.ssh.apache:7.7.1.202607240634-r
-org.apache.sshd:sshd-sftp:2.19.0
-org.apache.sshd:sshd-osgi:2.19.0
+org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r
+org.eclipse.jgit:org.eclipse.jgit.ssh.apache:7.8.1.202611041320-r
+org.apache.sshd:sshd-sftp:2.20.1
+org.apache.sshd:sshd-osgi:2.20.1
 com.googlecode.javaewah:JavaEWAH:1.2.3
-commons-codec:commons-codec:1.22.0
-org.bouncycastle:bcprov-jdk18on:1.85
-org.bouncycastle:bcpkix-jdk18on:1.85
-org.bouncycastle:bcutil-jdk18on:1.85
+commons-codec:commons-codec:1.23.0
+org.bouncycastle:bcprov-jdk18on:1.87
+org.bouncycastle:bcpkix-jdk18on:1.87
+org.bouncycastle:bcutil-jdk18on:1.87
 
 # Xtend runtime library (StringConcatenation & the Xbase extensions) — the Ecore
 # documentation generators are written in Xtend, so their generated Java needs it on the
-# build path. 2.44.0 Require-Bundle's com.google.guava [33.6.0,34.0.0) — satisfied by the
-# guava above.
-org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.44.0
+# build path. 2.45.0 Require-Bundle's com.google.guava [33.8.0,34.0.0) — satisfied by the
+# guava above, which must move with it.
+org.eclipse.xtext:org.eclipse.xtext.xbase.lib:2.45.0
