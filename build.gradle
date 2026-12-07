@@ -119,9 +119,14 @@ subprojects {
 
     // Add JUnit dependencies for modules that have Gradle tests
     dependencies {
-        testImplementation 'org.junit.jupiter:junit-jupiter:5.14.2'
-        testImplementation 'org.junit.platform:junit-platform-launcher:1.14.4'
-        testImplementation 'org.mockito:mockito-junit-jupiter:5.24.0'
+        // Keep in lockstep with the fennecTest bnd library (cnf/ext/central.mvn pins
+        // org.eclipse.fennec.osgitest.bnd.library): these drive the Gradle `test` task,
+        // the library drives bnd's -testpath and the testOSGi runs. Letting them drift
+        // means the plain-JUnit tests compile against a different JUnit than they run on
+        // in OSGi.
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+        testImplementation 'org.junit.platform:junit-platform-launcher:1.14.5'
+        testImplementation 'org.mockito:mockito-junit-jupiter:5.25.0'
         testImplementation 'org.assertj:assertj-core:3.27.7'
     }
 
