@@ -11,3 +11,10 @@ Bundle-Description: Derives Ecore from a compiled Protobuf FileDescriptorSet \
 
 -testpath: \
 	assertj-core;version=latest
+
+# Only the stable protobuf-java 4.x runtime API is used (descriptors, DynamicMessage,
+# Coded*Stream; no protoc-generated code), so do not derive the import range from the
+# build version (#127) — that would force consumers onto the newest protobuf-java.
+Import-Package: \
+	com.google.protobuf.*;version="[4.28,5)",\
+	*

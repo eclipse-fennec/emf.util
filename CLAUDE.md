@@ -119,6 +119,10 @@ package `org.eclipse.fennec.protobuf` and `ProtobufResource` + `ProtobufResource
 by `@Export`/`@Version` on `package-info.java` (not `Export-Package` in `bnd.bnd`); the `.osgi`
 bundle is the exception — it `Export-Package`s (inlines) the runtime packages so it is
 self-contained/standalone (no separate core bundle needed at runtime), mirroring SOAP.
+The three protobuf bundles pin `Import-Package: com.google.protobuf.*;version="[4.28,5)"` (#127):
+only the stable 4.x runtime API is used, so the range must not follow the build version
+(`version=latest` → `[4.36,5)` broke downstreams on 4.35.x). Lower bound verified by building +
+testing against 4.28.3.
 
 Schema-driven (de)serialization of EMF **instances** to Google Protocol Buffers, with
 descriptors built **from the `EPackage`** via `DescriptorProtos` + `Descriptors.FileDescriptor`
