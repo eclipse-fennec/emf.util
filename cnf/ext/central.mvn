@@ -172,9 +172,9 @@ org.osgi:org.osgi.service.typedevent:1.0.0
 # the bumps (JUnit 5.14.5, JUnit Platform 1.14.5, OSGi-Test 1.4.0, Mockito 5.25.0,
 # Byte Buddy 1.18.17, Objenesis 3.6, Hamcrest 3.0, JaCoCo 0.8.16) are on that repo's
 # `snapshot` branch only (PR #35). Move back to a release pin once 0.0.11 is cut from `main`.
-org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.0.11-SNAPSHOT
-org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.0.11-SNAPSHOT
-org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.0.11-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.bnd.library:0.1.0-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.jacoco.bnd.library:0.1.0-SNAPSHOT
+org.eclipse.fennec.bnd:org.eclipse.fennec.osgitest.bnd.library:0.1.0-SNAPSHOT
 
 org.bndtools:org.bndtools.templates.osgi:${bndversion}
 
@@ -192,11 +192,11 @@ org.eclipse.fennec.models:org.eclipse.fennec.mapping.model:0.1.1-SNAPSHOT
 # Fennec M2X OCL — the expression language of the mapping (org.eclipse.fennec.mapping.ocl).
 # Pinned per artifact rather than through the fennecM2X workspace library, which brings a
 # larger index. engine/parser/unit + antlr are needed by the OCL tests and the OSGi test run.
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.api:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.model:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.engine:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.parser:0.1.1-SNAPSHOT
-org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.api:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.engine:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.parser:0.1.0-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.0-SNAPSHOT
 org.antlr:antlr4-runtime:4.13.2
 
 #jGit
