@@ -23,7 +23,7 @@
 -runbundles: \
 	assertj-core;version='[3.27.7,3.27.8)',\
 	org.antlr.antlr4-runtime;version='[4.13.2,4.13.3)',\
-	org.eclipse.fennec.atlas.configuration.model;version='[1.0.0,1.0.1)',\
+	org.eclipse.fennec.atlas.configuration.model;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.emf.osgi.component.minimal;version='[1.1.0,1.1.1)',\
 	org.eclipse.fennec.emf.osgi.eobject.registry;version='[1.1.0,1.1.1)',\
 	org.eclipse.fennec.emf.osgi.metadata;version='[1.1.0,1.1.1)',\
@@ -33,7 +33,7 @@
 	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.m2x.unit;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.mapping;version=snapshot,\
-	org.eclipse.fennec.mapping.model;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.mapping.model;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.mapping.ocl;version=snapshot,\
 	org.eclipse.fennec.mapping.osgi;version=snapshot,\
 	org.eclipse.fennec.mapping.osgi.tests;version=snapshot,\

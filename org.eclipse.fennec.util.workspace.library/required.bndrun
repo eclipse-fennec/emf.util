@@ -94,7 +94,7 @@
 	org.eclipse.emf.common;version='[2.47.0,2.47.1)',\
 	org.eclipse.emf.ecore;version='[2.44.0,2.44.1)',\
 	org.eclipse.emf.ecore.xmi;version='[2.41.0,2.41.1)',\
-	org.eclipse.fennec.atlas.configuration.model;version='[1.0.0,1.0.1)',\
+	org.eclipse.fennec.atlas.configuration.model;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.codec;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.codec.api;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.codec.jsonschema;version='[0.1.0,0.1.1)',\
@@ -125,7 +125,7 @@
 	org.eclipse.fennec.m2x.ocl.parser;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.m2x.unit;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.mapping;version=snapshot,\
-	org.eclipse.fennec.mapping.model;version='[0.1.1,0.1.2)',\
+	org.eclipse.fennec.mapping.model;version='[0.1.0,0.1.1)',\
 	org.eclipse.fennec.mapping.ocl;version=snapshot,\
 	org.eclipse.fennec.mapping.osgi;version=snapshot,\
 	org.eclipse.fennec.mof.ecore;version=snapshot,\

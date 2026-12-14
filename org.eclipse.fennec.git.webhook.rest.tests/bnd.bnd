@@ -43,6 +43,6 @@ Private-Package: org.eclipse.fennec.git.webhook.rest.tests
 # the test HTTP server nor the webhook component configurations are ever applied.
 Require-Capability: osgi.extender;filter:='(osgi.extender=osgi.configurator)'
 
-Bundle-Version: 1.0.0.SNAPSHOT
+Bundle-Version: ${base-version}.SNAPSHOT
 
 -maven-release: local
