@@ -314,7 +314,9 @@ public class GitServiceImplRemoteTest {
 	 */
 	@Test
 	public void testAFailedPushAfterACommitIsAPushFailure() throws Exception {
-		daemon.stop(); // the remote goes away between the commit and the push
+		// the remote goes away between the commit and the push; stop() alone returns while the
+		// acceptor may still take one more connection, so the push could still succeed
+		daemon.stopAndWait();
 
 		assertThatThrownBy(() -> service.commit(CommitRequest.builder("unsendable") //
 				.put("mine.txt", "mine".getBytes(StandardCharsets.UTF_8)) //

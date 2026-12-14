@@ -171,7 +171,7 @@ public class GitServiceImplDiskWithRemoteTest {
 	public void testAnUnreachableRemoteStillActivatesAgainstTheVolume() throws Exception {
 		service.writeFile("mine.txt", "mine".getBytes(StandardCharsets.UTF_8), "mine");
 		service.deactivate();
-		daemon.stop();
+		daemon.stopAndWait(); // not stop(): the acceptor could still serve the activation fetch
 
 		service = activate(config());
 
