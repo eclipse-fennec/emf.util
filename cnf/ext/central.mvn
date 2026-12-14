@@ -186,8 +186,8 @@ org.eclipse.fennec.models:org.eclipse.fennec.common.models.library:0.1.0-SNAPSHO
 
 # Generic mapping (org.eclipse.fennec.mapping*, moved from emf.streaming, #84): the mapping model
 # (fennec.models#14) extends the shared atlas configuration model's DataTransformation.
-org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:1.0.0-SNAPSHOT
-org.eclipse.fennec.models:org.eclipse.fennec.mapping.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.atlas.configuration.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.models:org.eclipse.fennec.mapping.model:0.1.0-SNAPSHOT
 
 # Fennec M2X OCL — the expression language of the mapping (org.eclipse.fennec.mapping.ocl).
 # Pinned per artifact rather than through the fennecM2X workspace library, which brings a
