@@ -64,7 +64,8 @@ Each `OpenApiOperation` carries the HTTP binding (`httpMethod()`, `pathTemplate(
 - **`requestType()`** — for a **body-only** operation, the body `EClass` itself; for an operation
   **with parameters** (its own and its path item's; `$ref`s resolved), a **synthetic request `EClass`** `<Name>Request` whose features carry an
   `in=path|query|header|cookie|body` annotation (source `http://eclipse.org/fennec/openapi`). A
-  required parameter has `lowerBound = 1`; an `array` parameter is a **many-valued** attribute of its
+  required parameter has `lowerBound = 1`; an optional single-valued one is **unsettable**, so *not
+  given* differs from *given the type's default* (an enum's first literal); an `array` parameter is a **many-valued** attribute of its
   item type, and a declared `style`/`explode` is kept as annotation detail. So every request is
   *one* `EObject` — perfect for a form.
 - **`responseType()`** / **`responseMany()`** — the first `2xx` (or `default`) `application/json`
@@ -91,7 +92,8 @@ wire is plain interop JSON.
 
 Parameters follow OpenAPI's `style`/`explode` rules: query `form` (exploded by default —
 `tags=a&tags=b`), `spaceDelimited`, `pipeDelimited`; path `simple` (`a,b`), `label`, `matrix`;
-header `simple`; cookie `form`. An empty optional array is not sent.
+header `simple`; cookie `form`. An optional parameter that is unset or `null`, and an empty optional
+array, is not sent; any value the caller sets is, also one equal to the type's default.
 
 The answer decides the method:
 
