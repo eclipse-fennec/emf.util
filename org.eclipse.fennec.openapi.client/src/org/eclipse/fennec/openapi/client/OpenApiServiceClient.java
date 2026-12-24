@@ -368,8 +368,8 @@ public final class OpenApiServiceClient implements ServiceClient {
 					body = (EObject) request.eGet(feature);
 					continue;
 				}
-				if (!request.eIsSet(feature) && feature.getLowerBound() == 0) {
-					continue; // optional parameter not provided
+				if (feature.getLowerBound() == 0 && (!request.eIsSet(feature) || request.eGet(feature) == null)) {
+					continue; // optional parameter not provided (set to null counts as not provided)
 				}
 				List<String> values = values(request, feature);
 				if (values.isEmpty()) {

@@ -402,6 +402,9 @@ public final class OpenApiImporter {
 			}
 			boolean required = Boolean.TRUE.equals(parameter.getRequired()) || parameter.getIn() == ParameterLocation.PATH;
 			attribute.setLowerBound(required ? 1 : 0);
+			// "not given" must differ from "given the type's default" (an enum's first literal), else
+			// the client cannot tell that the caller passed a value
+			attribute.setUnsettable(!required && !attribute.isMany());
 			OpenApiAnnotations.setIn(attribute, parameter.getIn().getLiteral());
 			if (parameter.getStyle() != null && parameter.getStyle() != ParameterStyle.NULL) {
 				OpenApiAnnotations.setStyle(attribute, parameter.getStyle().getLiteral());

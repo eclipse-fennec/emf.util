@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.fennec.openapi.ecore.OpenApiImporter;
 import org.eclipse.fennec.openapi.ecore.OpenApiModel;
@@ -81,6 +83,17 @@ class OpenApiServiceClientTest {
 			        { "name": "tags", "in": "query", "schema": { "type": "array", "items": { "type": "string" } } },
 			        { "name": "ids", "in": "query", "style": "form", "explode": false,
 			          "schema": { "type": "array", "items": { "type": "integer" } } }
+			      ],
+			      "responses": { "200": { "description": "ok", "content": { "application/json": {
+			        "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } } } } } } } },
+			    "/pets/search": { "get": { "operationId": "searchPets",
+			      "parameters": [
+			        { "name": "status", "in": "query", "schema": { "type": "string",
+			          "enum": [ "available", "pending", "sold" ] } },
+			        { "name": "offset", "in": "query", "schema": { "type": "integer" } },
+			        { "name": "limit", "in": "query", "schema": { "type": "integer", "format": "int32" } },
+			        { "name": "verbose", "in": "query", "schema": { "type": "boolean" } },
+			        { "name": "name", "in": "query", "schema": { "type": "string" } }
 			      ],
 			      "responses": { "200": { "description": "ok", "content": { "application/json": {
 			        "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Pet" } } } } } } } },
@@ -318,6 +331,60 @@ class OpenApiServiceClientTest {
 			EClass requestType = model.operation("findPetsByTags").requestType();
 			client.invokeMany("findPetsByTags", EcoreUtil.create(requestType));
 			assertThat(lastPathAndQuery.get()).isEqualTo("/pets/findByTags");
+		}
+	}
+
+	@Test
+	@DisplayName("an optional parameter given its type's default is sent: an enum's first literal (#134)")
+	void optionalEnumParameterWithFirstLiteralIsSent() {
+		responseBody.set("[]");
+		try (OpenApiServiceClient client = new OpenApiServiceClient(baseUri(), model)) {
+			EClass requestType = model.operation("searchPets").requestType();
+
+			EObject byStatus = EcoreUtil.create(requestType);
+			EStructuralFeature status = requestType.getEStructuralFeature("status");
+			byStatus.eSet(status, EcoreUtil.createFromString((EDataType) status.getEType(), "available"));
+			client.invokeMany("searchPets", byStatus);
+			assertThat(lastPathAndQuery.get()).isEqualTo("/pets/search?status=available");
+		}
+	}
+
+	@Test
+	@DisplayName("an optional parameter given 0 or false is sent (#134)")
+	void optionalParameterWithZeroOrFalseIsSent() {
+		responseBody.set("[]");
+		try (OpenApiServiceClient client = new OpenApiServiceClient(baseUri(), model)) {
+			EClass requestType = model.operation("searchPets").requestType();
+			EObject scalars = EcoreUtil.create(requestType);
+			scalars.eSet(requestType.getEStructuralFeature("offset"), 0L);
+			scalars.eSet(requestType.getEStructuralFeature("limit"), 0);
+			scalars.eSet(requestType.getEStructuralFeature("verbose"), false);
+			client.invokeMany("searchPets", scalars);
+			assertThat(lastPathAndQuery.get()).isEqualTo("/pets/search?offset=0&limit=0&verbose=false");
+		}
+	}
+
+	@Test
+	@DisplayName("an optional parameter not given, unset again or set to null is not sent (#134)")
+	void optionalParameterNotGivenIsOmitted() {
+		responseBody.set("[]");
+		try (OpenApiServiceClient client = new OpenApiServiceClient(baseUri(), model)) {
+			EClass requestType = model.operation("searchPets").requestType();
+			EObject request = EcoreUtil.create(requestType);
+			client.invokeMany("searchPets", request);
+			assertThat(lastPathAndQuery.get()).isEqualTo("/pets/search");
+
+			for (EStructuralFeature parameter : requestType.getEStructuralFeatures()) {
+				request.eSet(parameter, null);
+			}
+			client.invokeMany("searchPets", request);
+			assertThat(lastPathAndQuery.get()).as("set to null").isEqualTo("/pets/search");
+
+			EStructuralFeature status = requestType.getEStructuralFeature("status");
+			request.eSet(status, EcoreUtil.createFromString((EDataType) status.getEType(), "sold"));
+			request.eUnset(status);
+			client.invokeMany("searchPets", request);
+			assertThat(lastPathAndQuery.get()).as("unset again").isEqualTo("/pets/search");
 		}
 	}
 }
